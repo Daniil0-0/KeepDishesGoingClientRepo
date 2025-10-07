@@ -5,7 +5,8 @@ import OwnerRoute from './owner/OwnerRoute';
 import OwnerApp from './owner/OwnerApp';
 import AuthLanding from './owner/AuthLanding';
 import CreateRestaurantPage from './owner/CreateRestaurantPage';
-import RestaurantDetailsPage from "./owner/RestaurantDetailsPage.tsx";
+import RestaurantDetailsPage from './owner/RestaurantDetailsPage';
+import CreateDishPage from './owner/CreateDishPage';
 
 export default function App() {
     return (
@@ -30,8 +31,24 @@ export default function App() {
                     </OwnerRoute>
                 }
             />
-         d
-            <Route path="/owner/restaurants/:id" element={<RestaurantDetailsPage />} />
+
+            <Route
+                path="/owner/restaurants/:id"
+                element={
+                    <OwnerRoute>
+                        <RestaurantDetailsPage />
+                    </OwnerRoute>
+                }
+            />
+
+            <Route
+                path="/owner/restaurants/:id/dishes/new"
+                element={
+                    <OwnerRoute>
+                        <CreateDishPage />
+                    </OwnerRoute>
+                }
+            />
 
             <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useKeycloak } from "@react-keycloak/web";
 import {
     Box,
@@ -7,7 +8,6 @@ import {
     CardContent,
     Chip,
     Divider,
-    Grid,
     IconButton,
     List,
     ListItem,
@@ -17,6 +17,7 @@ import {
     Typography,
     Button,
 } from "@mui/material";
+import Grid from "@mui/material/Grid";
 import RefreshIcon from "@mui/icons-material/Refresh";
 
 const API = import.meta.env.VITE_API_URL as string;
@@ -65,6 +66,7 @@ const DAYS_ORDER: DayKey[] = [
 
 export default function RestaurantDetailsPage() {
     const { keycloak, initialized } = useKeycloak();
+    const navigate = useNavigate();
     const [data, setData] = useState<RestaurantResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [err, setErr] = useState<string | null>(null);
@@ -121,7 +123,6 @@ export default function RestaurantDetailsPage() {
     }, [initialized, keycloak.authenticated]);
 
     const OpeningHours: React.FC<{ value: DailyOpeningHoursResponse[] }> = ({ value }) => {
-        // build quick lookup map by day
         const byDay = useMemo(() => {
             const m: Partial<Record<DayKey, DailyOpeningHoursResponse>> = {};
             for (const d of value ?? []) {
@@ -203,88 +204,170 @@ export default function RestaurantDetailsPage() {
         );
     }
 
+    const stats = [
+        { label: "Today's orders", value: "24", helper: "+12% vs yesterday" },
+        { label: "Draft dishes", value: "3", helper: "Review before publishing" },
+        { label: "Avg. prep time", value: `${data.defaultPreparationTimeMinutes} min`, helper: "Target: 18 min" },
+    ];
+
+    const highlights = [
+        {
+            title: "Top dish of the week",
+            description: "Truffle risotto sold 18 times – guests love its umami punch.",
+        },
+        {
+            title: "Guest feedback",
+            description: "4.8★ average rating. Guests praised the friendly service and fast takeaway handoffs.",
+        },
+        {
+            title: "Next up",
+            description: "Plan photoshoot for the new seasonal desserts before the weekend rush.",
+        },
+    ];
+
     return (
-        <Box sx={{ p: 3 }}>
-            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
-                <Typography variant="h5">{data.name}</Typography>
-                <IconButton onClick={() => void fetchMe()} size="small" title="Refresh">
-                    <RefreshIcon />
-                </IconButton>
-            </Stack>
+        <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: "#0f1115", minHeight: "100vh" }}>
+            <Stack spacing={3}>
+                <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
+                    <Stack spacing={0.5}>
+                        <Typography variant="h4" sx={{ color: "white", fontWeight: 600 }}>
+                            {data.name}
+                        </Typography>
+                        <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.7)" }}>
+                            Here is a quick overview of today's performance.
+                        </Typography>
+                    </Stack>
+                    <Stack direction="row" spacing={1} alignItems="center">
+                        <Button
+                            variant="contained"
+                            color="secondary"
+                            onClick={() => navigate(`/owner/restaurants/${data.id}/dishes/new`)}
+                        >
+                            Add dish
+                        </Button>
+                        <IconButton onClick={() => void fetchMe()} size="small" title="Refresh" sx={{ color: "white" }}>
+                            <RefreshIcon />
+                        </IconButton>
+                    </Stack>
+                </Stack>
 
-            <Card sx={{ borderRadius: 3 }}>
-                <CardContent>
-                    <Grid container spacing={3}>
-                        <Grid item xs={12} md={7}>
-                            <Typography variant="subtitle2" color="text.secondary">
-                                Address
-                            </Typography>
-                            <Typography sx={{ mb: 1 }}>{address}</Typography>
-
-                            <Typography variant="subtitle2" color="text.secondary">
-                                Contact
-                            </Typography>
-                            <Typography sx={{ mb: 1 }}>{data.contactEmail}</Typography>
-
-                            <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-                                <Chip label={`Cuisine: ${data.cuisineType}`} />
-                                <Chip label={`Prep: ${data.defaultPreparationTimeMinutes} min`} />
-                                {/* removed ID chip on purpose */}
-                            </Stack>
-
-                            {data.pictureUrls?.length ? (
-                                <>
-                                    <Divider sx={{ my: 2 }} />
-                                    <Typography variant="subtitle2" color="text.secondary">
-                                        Pictures
+                <Grid container spacing={2}>
+                    {stats.map((stat) => (
+                        <Grid key={stat.label} size={{ xs: 12, sm: 4 }}>
+                            <Card
+                                sx={{
+                                    borderRadius: 3,
+                                    background: "linear-gradient(135deg, rgba(76,110,245,0.14), rgba(24,28,45,0.9))",
+                                    color: "white",
+                                }}
+                            >
+                                <CardContent>
+                                    <Typography variant="overline" sx={{ letterSpacing: 1.2, opacity: 0.72 }}>
+                                        {stat.label}
                                     </Typography>
-                                    <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: "wrap", gap: 1 }}>
-                                        {data.pictureUrls.map((url, i) => (
-                                            <img
-                                                key={i}
-                                                src={url}
-                                                style={{
-                                                    width: 140,
-                                                    height: 90,
-                                                    objectFit: "cover",
-                                                    borderRadius: 8,
-                                                    border: "1px solid rgba(255,255,255,0.08)",
-                                                }}
-                                                alt={`restaurant-${i}`}
-                                            />
-                                        ))}
-                                    </Stack>
-                                </>
-                            ) : null}
+                                    <Typography variant="h4" sx={{ mt: 1, mb: 0.5, fontWeight: 600 }}>
+                                        {stat.value}
+                                    </Typography>
+                                    <Typography variant="body2" sx={{ opacity: 0.76 }}>
+                                        {stat.helper}
+                                    </Typography>
+                                </CardContent>
+                            </Card>
                         </Grid>
+                    ))}
+                </Grid>
 
-                        <Grid item xs={12} md={5}>
-                            <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
-                                Opening hours
-                            </Typography>
-                            <OpeningHours value={data.openingHours ?? []} />
-                        </Grid>
+                <Grid container spacing={2}>
+                    <Grid size={{ xs: 12, md: 7 }}>
+                        <Card sx={{ borderRadius: 3 }}>
+                            <CardContent>
+                                <Typography variant="subtitle2" color="text.secondary">
+                                    Address
+                                </Typography>
+                                <Typography sx={{ mb: 1 }}>{address}</Typography>
+
+                                <Typography variant="subtitle2" color="text.secondary">
+                                    Contact
+                                </Typography>
+                                <Typography sx={{ mb: 1 }}>{data.contactEmail}</Typography>
+
+                                <Stack direction="row" spacing={1} sx={{ mb: 1, flexWrap: "wrap", gap: 1 }}>
+                                    <Chip label={`Cuisine: ${data.cuisineType}`} />
+                                    <Chip label={`Prep: ${data.defaultPreparationTimeMinutes} min`} />
+                                </Stack>
+
+                                {data.pictureUrls?.length ? (
+                                    <>
+                                        <Divider sx={{ my: 2 }} />
+                                        <Typography variant="subtitle2" color="text.secondary">
+                                            Pictures
+                                        </Typography>
+                                        <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: "wrap", gap: 1 }}>
+                                            {data.pictureUrls.map((url, i) => (
+                                                <img
+                                                    key={i}
+                                                    src={url}
+                                                    style={{
+                                                        width: 140,
+                                                        height: 90,
+                                                        objectFit: "cover",
+                                                        borderRadius: 8,
+                                                        border: "1px solid rgba(255,255,255,0.08)",
+                                                    }}
+                                                    alt={`restaurant-${i}`}
+                                                />
+                                            ))}
+                                        </Stack>
+                                    </>
+                                ) : null}
+                            </CardContent>
+                        </Card>
                     </Grid>
-                </CardContent>
-            </Card>
 
-            <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
-                <Button
-                    variant="outlined"
-                    onClick={() => {
-                        window.location.href = "/owner";
-                    }}
-                >
-                    Back to dashboard
-                </Button>
-                <Button
-                    variant="contained"
-                    onClick={() => {
-                        window.location.href = `/owner/restaurants/${data.id}/edit`;
-                    }}
-                >
-                    Edit restaurant
-                </Button>
+                    <Grid size={{ xs: 12, md: 5 }}>
+                        <Card sx={{ borderRadius: 3 }}>
+                            <CardContent>
+                                <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+                                    Opening hours
+                                </Typography>
+                                <OpeningHours value={data.openingHours ?? []} />
+                            </CardContent>
+                        </Card>
+                    </Grid>
+                </Grid>
+
+                <Card sx={{ borderRadius: 3 }}>
+                    <CardContent>
+                        <Typography variant="subtitle1" sx={{ mb: 1 }}>
+                            Highlights
+                        </Typography>
+                        <Grid container spacing={2}>
+                            {highlights.map((item) => (
+                                <Grid key={item.title} size={{ xs: 12, md: 4 }}>
+                                    <Card sx={{ borderRadius: 3, height: "100%" }}>
+                                        <CardContent>
+                                            <Typography variant="subtitle2" color="text.secondary">
+                                                {item.title}
+                                            </Typography>
+                                            <Typography variant="body2" sx={{ mt: 1 }}>
+                                                {item.description}
+                                            </Typography>
+                                        </CardContent>
+                                    </Card>
+                                </Grid>
+                            ))}
+                        </Grid>
+                    </CardContent>
+                </Card>
+
+                <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
+                    <Button variant="outlined" onClick={() => navigate("/owner")}>
+                        Back to dashboard
+                    </Button>
+                    <Button variant="contained" onClick={() => navigate(`/owner/restaurants/${data.id}/edit`)}>
+                        Edit restaurant
+                    </Button>
+                </Stack>
             </Stack>
         </Box>
     );

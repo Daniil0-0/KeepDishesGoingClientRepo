@@ -6,7 +6,6 @@ export default function AuthLanding() {
     const { keycloak, initialized } = useKeycloak();
     const afterAuthUri = `${window.location.origin}/owner/create-restaurant`;
 
-    // helper to log out (if needed) and then run the next step
     const logoutThen = async (next: () => void) => {
         try {
             await keycloak.logout({ redirectUri: `${window.location.origin}/start-owner` });
@@ -19,10 +18,10 @@ export default function AuthLanding() {
 
     const signIn = async () => {
         if (!initialized) return;
-        // Always show login screen (don’t reuse the existing SSO silently)
         keycloak.login({
             redirectUri: afterAuthUri,
             prompt: 'login', // <-- important
+            scope: 'openid email profile',
         });
     };
 
@@ -33,6 +32,7 @@ export default function AuthLanding() {
             keycloak.register({
                 redirectUri: afterAuthUri,
                 prompt: 'login', // ensures we’re not auto-logged as someone else
+                scope: 'openid email profile',
             });
 
         if (keycloak.authenticated) {
