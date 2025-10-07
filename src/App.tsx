@@ -1,13 +1,13 @@
 // App.tsx
-import { Routes, Route, Navigate } from 'react-router-dom';
-import HomeLanding from './HomeLanding';
-import OwnerRoute from './owner/OwnerRoute';
-import OwnerApp from './owner/OwnerApp';
-import AuthLanding from './owner/AuthLanding';
-import CreateRestaurantPage from './owner/CreateRestaurantPage';
-import RestaurantDetailsPage from './owner/RestaurantDetailsPage';
-import CreateDishPage from './owner/CreateDishPage';
-import OwnerMenuPage from './owner/OwnerMenuPage';
+import { Routes, Route, Navigate } from "react-router-dom";
+import HomeLanding from "./HomeLanding";
+import OwnerRoute from "./owner/OwnerRoute";
+import OwnerApp from "./owner/OwnerApp";
+import AuthLanding from "./owner/AuthLanding";
+import CreateRestaurantPage from "./owner/CreateRestaurantPage";
+import RestaurantDetailsPage from "./owner/RestaurantDetailsPage";
+import CreateDishPage from "./owner/CreateDishPage";
+import OwnerMenuPage from "./owner/OwnerMenuPage";
 
 export default function App() {
     return (
@@ -24,11 +24,12 @@ export default function App() {
                 }
             />
 
+            {/* Menu by owner id */}
             <Route
-                path="/owner/*"
+                path="/owner/:id/menu"
                 element={
                     <OwnerRoute>
-                        <OwnerApp />
+                        <OwnerMenuPage />
                     </OwnerRoute>
                 }
             />
@@ -43,15 +44,6 @@ export default function App() {
             />
 
             <Route
-                path="/owner/restaurants/:id/menu"
-                element={
-                    <OwnerRoute>
-                        <OwnerMenuPage />
-                    </OwnerRoute>
-                }
-            />
-
-            <Route
                 path="/owner/restaurants/:id/dishes/new"
                 element={
                     <OwnerRoute>
@@ -59,7 +51,16 @@ export default function App() {
                     </OwnerRoute>
                 }
             />
-            <Route path="/owner/restaurants/:id/menu" element={<OwnerMenuPage />} />
+
+            <Route
+                path="/owner/*"
+                element={
+                    <OwnerRoute>
+                        <OwnerApp />
+                    </OwnerRoute>
+                }
+            />
+
             <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
     );

@@ -17,7 +17,7 @@ import {
 } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import RefreshIcon from "@mui/icons-material/Refresh";
-
+import { Link as RouterLink } from "react-router-dom";
 const API = import.meta.env.VITE_API_URL as string;
 
 type DishResponse = {
@@ -49,8 +49,10 @@ const toTagList = (tags: DishResponse["tags"]) => {
 
 export default function OwnerMenuPage() {
     const { keycloak, initialized } = useKeycloak();
+    const ownerId = keycloak.tokenParsed?.sub
     const navigate = useNavigate();
     const { id } = useParams<{ id: string }>();
+
 
     const [dishes, setDishes] = useState<DishResponse[]>([]);
     const [loading, setLoading] = useState(true);
@@ -274,7 +276,14 @@ export default function OwnerMenuPage() {
                             Restaurant dashboard
                         </Link>
                     )}
-                    <Typography color="white">Menu</Typography>
+                    <Typography
+                        component={RouterLink}
+                        to={`/owner/${ownerId}/menu`}
+                        color="white"
+                        sx={{ textDecoration: "none", cursor: "pointer" }}
+                    >
+                        Menu
+                    </Typography>
                 </Breadcrumbs>
 
                 <Stack direction="row" alignItems="center" justifyContent="space-between">
