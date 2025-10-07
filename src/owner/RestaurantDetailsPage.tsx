@@ -37,7 +37,7 @@ type DayKey =
 type OpeningInterval = { open: string; close: string };
 
 type DailyOpeningHoursResponse = {
-    day: DayKey;               // server sends java.time.DayOfWeek -> uppercase string
+    day: DayKey;
     closed: boolean;
     intervals: OpeningInterval[];
 };
@@ -86,7 +86,9 @@ export default function RestaurantDetailsPage() {
 
     const fetchMe = async (): Promise<void> => {
         if (!API) {
-            setErr("VITE_API_URL is not set. Create .env with VITE_API_URL=http://localhost:8080[/api]");
+            setErr(
+                "VITE_API_URL is not set. Create .env with VITE_API_URL=http://localhost:8080[/api]"
+            );
             setLoading(false);
             return;
         }
@@ -125,7 +127,9 @@ export default function RestaurantDetailsPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [initialized, keycloak.authenticated]);
 
-    const OpeningHours: React.FC<{ value: DailyOpeningHoursResponse[] }> = ({ value }) => {
+    const OpeningHours: React.FC<{ value: DailyOpeningHoursResponse[] }> = ({
+                                                                                value,
+                                                                            }) => {
         const byDay = useMemo(() => {
             const m: Partial<Record<DayKey, DailyOpeningHoursResponse>> = {};
             for (const d of value ?? []) {
@@ -162,7 +166,11 @@ export default function RestaurantDetailsPage() {
         return (
             <StatusPanel>
                 <Skeleton variant="text" width={280} height={42} />
-                <Skeleton variant="rectangular" height={180} sx={{ mt: 2, borderRadius: 2 }} />
+                <Skeleton
+                    variant="rectangular"
+                    height={180}
+                    sx={{ mt: 2, borderRadius: 2 }}
+                />
             </StatusPanel>
         );
     }
@@ -211,7 +219,11 @@ export default function RestaurantDetailsPage() {
     const stats = [
         { label: "Today's orders", value: "24", helper: "+12% vs yesterday" },
         { label: "Draft dishes", value: "3", helper: "Review before publishing" },
-        { label: "Avg. prep time", value: `${data.defaultPreparationTimeMinutes} min`, helper: "Target: 18 min" },
+        {
+            label: "Avg. prep time",
+            value: `${data.defaultPreparationTimeMinutes} min`,
+            helper: "Target: 18 min",
+        },
     ];
 
     const highlights = [
@@ -221,11 +233,13 @@ export default function RestaurantDetailsPage() {
         },
         {
             title: "Guest feedback",
-            description: "4.8★ average rating. Guests praised the friendly service and fast takeaway handoffs.",
+            description:
+                "4.8★ average rating. Guests praised the friendly service and fast takeaway handoffs.",
         },
         {
             title: "Next up",
-            description: "Plan photoshoot for the new seasonal desserts before the weekend rush.",
+            description:
+                "Plan photoshoot for the new seasonal desserts before the weekend rush.",
         },
     ];
 
@@ -234,13 +248,19 @@ export default function RestaurantDetailsPage() {
             sx={{
                 minHeight: "100vh",
                 py: { xs: 6, md: 8 },
-                background: `radial-gradient(circle at 10% 0%, ${alpha('#F7A5A5', 0.25)} 0, transparent 55%),` +
+                background:
+                    `radial-gradient(circle at 10% 0%, ${alpha("#F7A5A5", 0.25)} 0, transparent 55%),` +
                     `linear-gradient(180deg, rgba(255,242,239,0.92), rgba(255,219,182,0.6))`,
             }}
         >
             <Container maxWidth="lg">
                 <Stack spacing={4}>
-                    <Stack direction={{ xs: "column", md: "row" }} alignItems={{ xs: "flex-start", md: "center" }} justifyContent="space-between" spacing={3}>
+                    <Stack
+                        direction={{ xs: "column", md: "row" }}
+                        alignItems={{ xs: "flex-start", md: "center" }}
+                        justifyContent="space-between"
+                        spacing={3}
+                    >
                         <Stack spacing={0.5}>
                             <Typography variant="h4">{data.name}</Typography>
                             <Typography variant="body2" color="text.secondary">
@@ -251,11 +271,17 @@ export default function RestaurantDetailsPage() {
                             <Button
                                 variant="contained"
                                 color="secondary"
-                                onClick={() => navigate(`/owner/restaurants/${data.id}/dishes/new`)}
+                                onClick={() =>
+                                    navigate(`/owner/restaurants/${data.id}/dishes/new`)
+                                }
                             >
                                 Add dish
                             </Button>
-                            <IconButton onClick={() => void fetchMe()} size="small" title="Refresh">
+                            <IconButton
+                                onClick={() => void fetchMe()}
+                                size="small"
+                                title="Refresh"
+                            >
                                 <RefreshIcon />
                             </IconButton>
                         </Stack>
@@ -263,18 +289,25 @@ export default function RestaurantDetailsPage() {
 
                     <Grid container spacing={3}>
                         {stats.map((stat) => (
-                            <Grid key={stat.label} size={{ xs: 12, sm: 4 }}>
+                            <Grid key={stat.label} xs={12} sm={4}>
                                 <Card
                                     sx={{
-                                        background: "linear-gradient(135deg, rgba(255,242,239,0.9), rgba(247,165,165,0.45))",
+                                        background:
+                                            "linear-gradient(135deg, rgba(255,242,239,0.9), rgba(247,165,165,0.45))",
                                         border: "1px solid rgba(93,104,138,0.18)",
                                     }}
                                 >
                                     <CardContent>
-                                        <Typography variant="overline" sx={{ letterSpacing: 1.2, color: alpha('#5D688A', 0.7) }}>
+                                        <Typography
+                                            variant="overline"
+                                            sx={{ letterSpacing: 1.2, color: alpha("#5D688A", 0.7) }}
+                                        >
                                             {stat.label}
                                         </Typography>
-                                        <Typography variant="h4" sx={{ mt: 1, mb: 0.5, fontWeight: 600 }}>
+                                        <Typography
+                                            variant="h4"
+                                            sx={{ mt: 1, mb: 0.5, fontWeight: 600 }}
+                                        >
                                             {stat.value}
                                         </Typography>
                                         <Typography variant="body2" color="text.secondary">
@@ -287,7 +320,7 @@ export default function RestaurantDetailsPage() {
                     </Grid>
 
                     <Grid container spacing={3}>
-                        <Grid size={{ xs: 12, md: 7 }}>
+                        <Grid xs={12} md={7}>
                             <Card>
                                 <CardContent>
                                     <Typography variant="subtitle2" color="text.secondary">
@@ -300,18 +333,34 @@ export default function RestaurantDetailsPage() {
                                     </Typography>
                                     <Typography sx={{ mb: 1 }}>{data.contactEmail}</Typography>
 
-                                    <Stack direction="row" spacing={1} sx={{ mb: 1, flexWrap: "wrap", gap: 1 }}>
-                                        <Chip label={`Cuisine: ${data.cuisineType}`} variant="outlined" />
-                                        <Chip label={`Prep: ${data.defaultPreparationTimeMinutes} min`} variant="outlined" />
+                                    <Stack
+                                        direction="row"
+                                        spacing={1}
+                                        sx={{ mb: 1, flexWrap: "wrap", gap: 1 }}
+                                    >
+                                        <Chip
+                                            label={`Cuisine: ${data.cuisineType}`}
+                                            variant="outlined"
+                                        />
+                                        <Chip
+                                            label={`Prep: ${data.defaultPreparationTimeMinutes} min`}
+                                            variant="outlined"
+                                        />
                                     </Stack>
 
                                     {data.pictureUrls?.length ? (
                                         <>
-                                            <Divider sx={{ my: 2, borderColor: alpha('#5D688A', 0.2) }} />
+                                            <Divider
+                                                sx={{ my: 2, borderColor: alpha("#5D688A", 0.2) }}
+                                            />
                                             <Typography variant="subtitle2" color="text.secondary">
                                                 Pictures
                                             </Typography>
-                                            <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: "wrap", gap: 1 }}>
+                                            <Stack
+                                                direction="row"
+                                                spacing={1}
+                                                sx={{ mt: 1, flexWrap: "wrap", gap: 1 }}
+                                            >
                                                 {data.pictureUrls.map((url, i) => (
                                                     <Box
                                                         key={i}
@@ -323,7 +372,7 @@ export default function RestaurantDetailsPage() {
                                                             height: 90,
                                                             objectFit: "cover",
                                                             borderRadius: 2,
-                                                            border: '1px solid rgba(93,104,138,0.18)',
+                                                            border: "1px solid rgba(93,104,138,0.18)",
                                                         }}
                                                     />
                                                 ))}
@@ -334,10 +383,14 @@ export default function RestaurantDetailsPage() {
                             </Card>
                         </Grid>
 
-                        <Grid size={{ xs: 12, md: 5 }}>
+                        <Grid xs={12} md={5}>
                             <Card>
                                 <CardContent>
-                                    <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+                                    <Typography
+                                        variant="subtitle2"
+                                        color="text.secondary"
+                                        sx={{ mb: 1 }}
+                                    >
                                         Opening hours
                                     </Typography>
                                     <OpeningHours value={data.openingHours ?? []} />
@@ -346,40 +399,45 @@ export default function RestaurantDetailsPage() {
                         </Grid>
                     </Grid>
 
-                <Card>
-                    <CardContent>
-                        <Typography variant="subtitle1" sx={{ mb: 1 }}>
-                            Highlights
-                        </Typography>
-                        <Grid container spacing={3}>
-                            {highlights.map((item) => (
-                                <Grid key={item.title} size={{ xs: 12, md: 4 }}>
-                                    <Card sx={{ height: "100%", background: alpha('#FFF2EF', 0.85) }}>
-                                        <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                                            <Typography variant="subtitle2" color="text.secondary">
-                                                {item.title}
-                                            </Typography>
-                                            <Typography variant="body2" color="text.secondary">
-                                                {item.description}
-                                            </Typography>
-                                        </CardContent>
-                                    </Card>
-                                </Grid>
-                            ))}
-                        </Grid>
-                    </CardContent>
-                </Card>
+                    <Card>
+                        <CardContent>
+                            <Typography variant="subtitle1" sx={{ mb: 1 }}>
+                                Highlights
+                            </Typography>
+                            <Grid container spacing={3}>
+                                {highlights.map((item) => (
+                                    <Grid key={item.title} xs={12} md={4}>
+                                        <Card sx={{ height: "100%", background: alpha("#FFF2EF", 0.85) }}>
+                                            <CardContent
+                                                sx={{ display: "flex", flexDirection: "column", gap: 1 }}
+                                            >
+                                                <Typography variant="subtitle2" color="text.secondary">
+                                                    {item.title}
+                                                </Typography>
+                                                <Typography variant="body2" color="text.secondary">
+                                                    {item.description}
+                                                </Typography>
+                                            </CardContent>
+                                        </Card>
+                                    </Grid>
+                                ))}
+                            </Grid>
+                        </CardContent>
+                    </Card>
 
                     <Stack direction="row" spacing={1.5} sx={{ mt: 1 }}>
                         <Button
                             variant="outlined"
                             color="primary"
                             onClick={() => navigate("/owner")}
-                            sx={{ borderColor: alpha('#5D688A', 0.4) }}
+                            sx={{ borderColor: alpha("#5D688A", 0.4) }}
                         >
                             Back to dashboard
                         </Button>
-                        <Button variant="contained" onClick={() => navigate(`/owner/restaurants/${data.id}/edit`)}>
+                        <Button
+                            variant="contained"
+                            onClick={() => navigate(`/owner/restaurants/${data.id}/edit`)}
+                        >
                             Edit restaurant
                         </Button>
                     </Stack>
@@ -393,16 +451,17 @@ function StatusPanel({ children }: { children: ReactNode }) {
     return (
         <Box
             sx={{
-                minHeight: '100vh',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                minHeight: "100vh",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
                 px: 2,
-                background: `radial-gradient(circle at 20% 0%, ${alpha('#F7A5A5', 0.25)} 0, transparent 55%),` +
+                background:
+                    `radial-gradient(circle at 20% 0%, ${alpha("#F7A5A5", 0.25)} 0, transparent 55%),` +
                     `linear-gradient(180deg, rgba(255,242,239,0.92), rgba(255,219,182,0.6))`,
             }}
         >
-            <Card sx={{ maxWidth: 520, width: '100%' }}>
+            <Card sx={{ maxWidth: 520, width: "100%" }}>
                 <CardContent sx={{ p: 4 }}>
                     <Stack spacing={2}>{children}</Stack>
                 </CardContent>

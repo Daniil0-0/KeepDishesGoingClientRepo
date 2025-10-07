@@ -23,6 +23,7 @@ import Grid from '@mui/material/Grid';
 import CelebrationIcon from '@mui/icons-material/Celebration';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import PaletteIcon from '@mui/icons-material/Palette';
+import OwnerTopBar from "./OwnerTopBar.tsx";
 
 const API = import.meta.env.VITE_API_URL as string;
 
@@ -409,6 +410,8 @@ function RestaurantForm({
         };
 
     return (
+        <>
+            <OwnerTopBar></OwnerTopBar>
         <form
             onSubmit={(e) => {
                 e.preventDefault();
@@ -550,5 +553,6 @@ function RestaurantForm({
                 </Stack>
             </Stack>
         </form>
+        </>
     );
 }

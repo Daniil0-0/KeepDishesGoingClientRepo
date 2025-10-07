@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
     alpha,
     Box,
@@ -15,27 +16,44 @@ import Grid from '@mui/material/Grid';
 import AddBusinessIcon from '@mui/icons-material/AddBusiness';
 import TimelineIcon from '@mui/icons-material/Timeline';
 import PaletteIcon from '@mui/icons-material/Palette';
+import OwnerTopBar from "./OwnerTopBar.tsx";
 
 const moodboard = [
-    { label: 'Tonight\'s vibe', description: 'Soft jazz, pastel plating, 3-course tasting.' },
+    { label: "Tonight's vibe", description: 'Soft jazz, pastel plating, 3-course tasting.' },
     { label: 'Prep cues', description: 'Batch focaccia at 16:00 • Chill rosé at 6°C.' },
     { label: 'Team pulse', description: 'Floor fully staffed, pastry staging new sorbet.' },
 ];
 
 export default function OwnerDashboardPage() {
+    const navigate = useNavigate();
+
     return (
+
         <Box
             sx={{
                 minHeight: '100vh',
                 py: { xs: 6, md: 10 },
-                background: `radial-gradient(circle at 0% 0%, ${alpha('#F7A5A5', 0.32)} 0, transparent 50%),` +
+                background:
+                    `radial-gradient(circle at 0% 0%, ${alpha('#F7A5A5', 0.32)} 0, transparent 50%),` +
                     `linear-gradient(180deg, rgba(255,242,239,0.92), rgba(255,219,182,0.6))`,
             }}
         >
+            <OwnerTopBar />
+
             <Container maxWidth="lg">
                 <Stack spacing={4}>
-                    <Card sx={{ p: { xs: 3, md: 4 }, background: 'linear-gradient(135deg, rgba(255,242,239,0.8), rgba(247,165,165,0.45))' }}>
-                        <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems="center" justifyContent="space-between">
+                    <Card
+                        sx={{
+                            p: { xs: 3, md: 4 },
+                            background: 'linear-gradient(135deg, rgba(255,242,239,0.8), rgba(247,165,165,0.45))',
+                        }}
+                    >
+                        <Stack
+                            direction={{ xs: 'column', md: 'row' }}
+                            spacing={3}
+                            alignItems="center"
+                            justifyContent="space-between"
+                        >
                             <Stack spacing={1.5}>
                                 <Chip
                                     label="Owner dashboard"
@@ -55,21 +73,30 @@ export default function OwnerDashboardPage() {
                                     moodboard before doors open.
                                 </Typography>
                             </Stack>
-                            <Button
-                                variant="contained"
-                                color="primary"
-                                size="large"
-                                startIcon={<AddBusinessIcon />}
-                                onClick={() => (window.location.href = '/owner/create-restaurant')}
-                                sx={{ whiteSpace: 'nowrap' }}
-                            >
-                                Create restaurant
-                            </Button>
+
+                            <Stack direction="row" spacing={1.5} alignItems="center">
+                                <Button
+                                    variant="outlined"
+                                    onClick={() => navigate('/owner/restaurant')} // 👈 route that renders RestaurantDetailsPage
+                                >
+                                    Restaurant details
+                                </Button>
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    size="large"
+                                    startIcon={<AddBusinessIcon />}
+                                    onClick={() => navigate('/owner/create-restaurant')}
+                                    sx={{ whiteSpace: 'nowrap' }}
+                                >
+                                    Create restaurant
+                                </Button>
+                            </Stack>
                         </Stack>
                     </Card>
 
                     <Grid container spacing={3}>
-                        <Grid size={{ xs: 12, md: 4 }}>
+                        <Grid xs={12} md={4}>
                             <Card>
                                 <CardContent>
                                     <Stack spacing={2}>
@@ -96,14 +123,14 @@ export default function OwnerDashboardPage() {
                             </Card>
                         </Grid>
 
-                        <Grid size={{ xs: 12, md: 8 }}>
+                        <Grid xs={12} md={8}>
                             <Card>
                                 <CardContent>
                                     <Stack spacing={2.5}>
                                         <Typography variant="subtitle1">Tonight’s moodboard</Typography>
                                         <Grid container spacing={2}>
                                             {moodboard.map((item) => (
-                                                <Grid key={item.label} size={{ xs: 12, sm: 4 }}>
+                                                <Grid key={item.label} xs={12} sm={4}>
                                                     <PaperVariant>
                                                         <Typography variant="subtitle2">{item.label}</Typography>
                                                         <Typography variant="body2" color="text.secondary">
