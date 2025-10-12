@@ -1,82 +1,46 @@
-// src/owner/OwnerApp.tsx
-import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
-import { useKeycloak } from '@react-keycloak/web';
 import { alpha, Box, Button, CircularProgress, Paper, Stack, Typography } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import OwnerDashboardPage from './OwnerDashboardPage';
-
-const API = import.meta.env.VITE_API_URL!;
+import { useEnsureOwner } from '../features/owner/hooks';
+import { useEffect } from 'react';
+import { useKeycloak } from '@react-keycloak/web';
 
 export default function OwnerApp() {
     const { keycloak } = useKeycloak();
-    const [ensured, setEnsured] = useState(false);
-    const [err, setErr] = useState<string | null>(null);
+    const { mutate, isPending, isError, error, reset } = useEnsureOwner();
 
     useEffect(() => {
-        const run = async () => {
-            try {
-                setErr(null);
-                await keycloak.updateToken(30);
-                const res = await fetch(`${API}/owners/me/ensure`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${keycloak.token}`,
-                    },
-                });
-                if (!res.ok) {
-                    const text = await res.text();
-                    throw new Error(`ensure failed: ${res.status} ${text}`);
-                }
-                setEnsured(true);
-            } catch (e: any) {
-                setErr(e?.message ?? String(e));
-            }
-        };
-        void run();
-    }, [keycloak]);
+        if (keycloak.authenticated) mutate();
+    }, [keycloak.authenticated, mutate]);
 
-    if (err) {
+    if (isPending) {
         return (
-            <StatusShell>
-                <Paper sx={{ p: 5, maxWidth: 520, mx: 'auto' }}>
+            <Centered>
+                <CircularProgress />
+                <Typography mt={2}>Setting up your owner profile…</Typography>
+            </Centered>
+        );
+    }
+
+    if (isError) {
+        return (
+            <Centered>
+                <Paper sx={{ p: 3 }}>
                     <Stack spacing={2}>
-                        <Typography variant="h5">We couldn’t prepare your workspace</Typography>
-                        <Typography color="text.secondary">{err}</Typography>
-                        <Button
-                            variant="contained"
-                            startIcon={<RefreshIcon />}
-                            onClick={() => window.location.reload()}
-                        >
+                        <Typography>We couldn’t complete your owner setup.</Typography>
+                        <Button startIcon={<RefreshIcon />} onClick={() => reset()} variant="contained">
                             Try again
                         </Button>
                     </Stack>
                 </Paper>
-            </StatusShell>
-        );
-    }
-
-    if (!ensured) {
-        return (
-            <StatusShell>
-                <Paper sx={{ p: 5, maxWidth: 420, mx: 'auto', textAlign: 'center' }}>
-                    <Stack spacing={3} alignItems="center">
-                        <CircularProgress color="primary" thickness={4} />
-                        <Typography variant="h6">Preparing your workspace…</Typography>
-                        <Typography color="text.secondary">
-                            We are syncing your owner profile and restaurants with the control centre.
-                        </Typography>
-                    </Stack>
-                </Paper>
-            </StatusShell>
+            </Centered>
         );
     }
 
     return <OwnerDashboardPage />;
 }
 
-function StatusShell({ children }: { children: ReactNode }) {
+function Centered({ children }: { children: React.ReactNode }) {
     return (
         <Box
             sx={{
