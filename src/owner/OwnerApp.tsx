@@ -1,5 +1,4 @@
-import { alpha, Box, Button, CircularProgress, Paper, Stack, Typography } from '@mui/material';
-import RefreshIcon from '@mui/icons-material/Refresh';
+import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import OwnerDashboardPage from './OwnerDashboardPage';
 import { useEnsureOwner } from '../features/owner/hooks';
 import { useEffect } from 'react';
@@ -16,8 +15,8 @@ export default function OwnerApp() {
     if (isPending) {
         return (
             <Centered>
-                <CircularProgress />
-                <Typography mt={2}>Setting up your owner profile…</Typography>
+                <CircularProgress size={24} />
+                <Typography variant="body2">Preparing owner area…</Typography>
             </Centered>
         );
     }
@@ -25,14 +24,12 @@ export default function OwnerApp() {
     if (isError) {
         return (
             <Centered>
-                <Paper sx={{ p: 3 }}>
-                    <Stack spacing={2}>
-                        <Typography>We couldn’t complete your owner setup.</Typography>
-                        <Button startIcon={<RefreshIcon />} onClick={() => reset()} variant="contained">
-                            Try again
-                        </Button>
-                    </Stack>
-                </Paper>
+                <Typography color="error" sx={{ mb: 1 }}>
+                    {(error as Error)?.message ?? 'Setup failed.'}
+                </Typography>
+                <Button variant="contained" onClick={() => reset()}>
+                    Try again
+                </Button>
             </Centered>
         );
     }
@@ -42,18 +39,10 @@ export default function OwnerApp() {
 
 function Centered({ children }: { children: React.ReactNode }) {
     return (
-        <Box
-            sx={{
-                minHeight: '100vh',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: `radial-gradient(circle at 20% 20%, ${alpha('#F7A5A5', 0.25)} 0, transparent 55%),` +
-                    `linear-gradient(160deg, rgba(255,242,239,0.9), rgba(255,219,182,0.7))`,
-                px: 2,
-            }}
-        >
-            {children}
+        <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', px: 2 }}>
+            <Stack spacing={1} alignItems="center">
+                {children}
+            </Stack>
         </Box>
     );
 }

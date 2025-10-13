@@ -2,94 +2,61 @@ import {
     Button,
     CircularProgress,
     Container,
-    Paper,
+    List,
+    ListItem,
+    ListItemText,
     Stack,
     Typography,
-    Table,
-    TableHead,
-    TableRow,
-    TableCell,
-    TableBody,
-} from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import RefreshIcon from "@mui/icons-material/Refresh";
-import { useNavigate } from "react-router-dom";
-import { useMyDishes } from "../features/owner/hooks";
+} from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import { useMyDishes } from '../features/owner/hooks';
 
 export default function OwnerMenuPage() {
     const navigate = useNavigate();
     const { data: dishes, isLoading, isError, refetch } = useMyDishes();
 
     return (
-        <Container maxWidth="md" sx={{ py: 4 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
-                <Typography variant="h4">Menu</Typography>
-                <Button
-                    variant="contained"
-                    startIcon={<AddIcon />}
-                    onClick={() => navigate("/owner/dishes/new")}
-                >
-                    New Dish
+        <Container maxWidth="sm" sx={{ py: 4 }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
+                <Typography variant="h5">Menu</Typography>
+                <Button variant="contained" onClick={() => navigate('/owner/dishes/new')}>
+                    New dish
                 </Button>
             </Stack>
 
             {isLoading ? (
-                <Stack alignItems="center" py={6} spacing={2}>
-                    <CircularProgress />
-                    <Typography>Loading dishes…</Typography>
+                <Stack alignItems="center" spacing={1} py={6}>
+                    <CircularProgress size={24} />
+                    <Typography variant="body2">Loading…</Typography>
                 </Stack>
             ) : isError ? (
-                <Paper sx={{ p: 3 }}>
-                    <Stack direction="row" spacing={2} alignItems="center">
-                        <Typography flex={1}>Couldn’t load the menu.</Typography>
-                        <Button startIcon={<RefreshIcon />} onClick={() => refetch()}>
-                            Retry
-                        </Button>
-                    </Stack>
-                </Paper>
+                <Stack spacing={1}>
+                    <Typography color="error">Could not load dishes.</Typography>
+                    <Button onClick={() => refetch()}>Retry</Button>
+                </Stack>
             ) : (
-                <Paper sx={{ p: 0, overflowX: "auto" }}>
-                    <Table size="small">
-                        <TableHead>
-                            <TableRow>
-                                <TableCell>Name</TableCell>
-                                <TableCell>Type</TableCell>
-                                <TableCell>Price</TableCell>
-                                <TableCell>Tags</TableCell>
-                                <TableCell>Description</TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {(dishes ?? []).map((d) => (
-                                <TableRow key={d.id} hover>
-                                    <TableCell>{d.name}</TableCell>
-                                    <TableCell>{d.type}</TableCell>
-                                    <TableCell>{d.price.toFixed(2)}</TableCell>
-                                    <TableCell>
-                                        {Array.isArray(d.tags)
-                                            ? d.tags.join(", ")
-                                            : d.tags
-                                                ? JSON.stringify(d.tags)
-                                                : "—"}
-                                    </TableCell>
-                                    <TableCell sx={{ maxWidth: 400 }}>
-                                        <Typography variant="body2" noWrap title={d.description ?? ""}>
-                                            {d.description ?? "—"}
-                                        </Typography>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                            {dishes?.length === 0 && (
-                                <TableRow>
-                                    <TableCell colSpan={5}>
-                                        <Typography>No dishes yet. Create your first dish.</Typography>
-                                    </TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
-                </Paper>
+                <List>
+                    {(dishes ?? []).map((dish) => (
+                        <ListItem key={dish.id} disableGutters>
+                            <ListItemText
+                                primary={`${dish.name} • ${dish.type}`}
+                                secondary={`${dish.price.toFixed(2)} · ${formatTags(dish.tags)}`}
+                            />
+                        </ListItem>
+                    ))}
+                    {dishes?.length === 0 && (
+                        <ListItem>
+                            <ListItemText primary="No dishes yet." />
+                        </ListItem>
+                    )}
+                </List>
             )}
         </Container>
     );
+}
+
+function formatTags(tags: unknown): string {
+    if (!tags || (Array.isArray(tags) && tags.length === 0)) return '—';
+    if (Array.isArray(tags)) return tags.join(', ');
+    return typeof tags === 'string' ? tags : JSON.stringify(tags);
 }

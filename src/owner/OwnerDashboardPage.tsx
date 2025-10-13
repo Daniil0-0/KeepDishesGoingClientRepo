@@ -1,70 +1,55 @@
-import { Button, CircularProgress, Container, Stack, Typography, Paper, List, ListItem, ListItemText } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import RefreshIcon from "@mui/icons-material/Refresh";
-import { useNavigate } from "react-router-dom";
-import { useMyRestaurants } from "../features/owner/hooks";
+import {
+    Button,
+    CircularProgress,
+    Container,
+    List,
+    ListItem,
+    ListItemButton,
+    ListItemText,
+    Stack,
+    Typography,
+} from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import { useMyRestaurants } from '../features/owner/hooks';
 
 export default function OwnerDashboardPage() {
     const navigate = useNavigate();
     const { data: restaurants, isLoading, isError, refetch, isFetching } = useMyRestaurants();
 
     return (
-        <Container maxWidth="md" sx={{ py: 4 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
-                <Typography variant="h4">Your Restaurants</Typography>
-                <Button
-                    variant="contained"
-                    startIcon={<AddIcon />}
-                    onClick={() => navigate("/owner/restaurants/new")}
-                >
-                    New Restaurant
+        <Container maxWidth="sm" sx={{ py: 4 }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
+                <Typography variant="h5">Restaurants</Typography>
+                <Button variant="contained" onClick={() => navigate('/owner/create-restaurant')}>
+                    New
                 </Button>
             </Stack>
 
             {isLoading ? (
-                <Stack alignItems="center" py={6} spacing={2}>
-                    <CircularProgress />
-                    <Typography>Loading restaurants…</Typography>
+                <Stack alignItems="center" spacing={1} py={6}>
+                    <CircularProgress size={24} />
+                    <Typography variant="body2">Loading…</Typography>
                 </Stack>
             ) : isError ? (
-                <Paper sx={{ p: 3 }}>
-                    <Stack direction="row" spacing={2} alignItems="center">
-                        <Typography flex={1}>Couldn’t load your restaurants.</Typography>
-                        <Button startIcon={<RefreshIcon />} onClick={() => refetch()}>
-                            Retry
-                        </Button>
-                    </Stack>
-                </Paper>
+                <Stack spacing={1}>
+                    <Typography color="error">Could not load restaurants.</Typography>
+                    <Button onClick={() => refetch()}>Retry</Button>
+                </Stack>
             ) : (
-                <Paper sx={{ p: 0 }}>
-                    <List dense>
-                        {(restaurants ?? []).map((r) => (
-                            <ListItem
-                                key={r.id}
-                                button
-                                onClick={() => navigate(`/owner/restaurant/${r.id}`)}
-                                secondaryAction={
-                                    <Typography variant="caption" color="text.secondary">
-                                        {r.city} {r.zip}
-                                    </Typography>
-                                }
-                            >
-                                <ListItemText
-                                    primary={r.name}
-                                    secondary={`${r.street} ${r.number}`}
-                                />
-                            </ListItem>
-                        ))}
-                        {restaurants?.length === 0 && (
-                            <ListItem>
-                                <ListItemText
-                                    primary="No restaurants yet"
-                                    secondary="Create your first restaurant to get started."
-                                />
-                            </ListItem>
-                        )}
-                    </List>
-                </Paper>
+                <List>
+                    {(restaurants ?? []).map((r) => (
+                        <ListItem disablePadding key={r.id}>
+                            <ListItemButton onClick={() => navigate(`/owner/restaurant/${r.id}`)}>
+                                <ListItemText primary={r.name} secondary={`${r.street} ${r.number}`} />
+                            </ListItemButton>
+                        </ListItem>
+                    ))}
+                    {restaurants?.length === 0 && (
+                        <ListItem>
+                            <ListItemText primary="No restaurants yet." />
+                        </ListItem>
+                    )}
+                </List>
             )}
 
             {isFetching && !isLoading && (
